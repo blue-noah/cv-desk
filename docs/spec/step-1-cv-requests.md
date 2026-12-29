@@ -62,13 +62,19 @@ Called with `fetch` from an allowed site. JSON body:
 | `lang`           | yes      | `it` \| `en`                                                    |
 | `turnstileToken` | yes      | from the widget                                                 |
 
+Lengths count characters as a person sees them. Text fields are trimmed;
+one-line fields hold no control characters, and `message` none but line
+breaks and tabs. An optional field that is blank is stored as empty.
+
 Server-side, in this order; the first failure ends the request:
 
 1. `Origin` must be in `ALLOWED_ORIGINS`, else `403`. CORS headers are sent
    only for allowed origins; `OPTIONS` preflight answers likewise.
 2. Body ≤ 16 KiB and valid JSON, else `400`.
 3. Turnstile `siteverify` with the secret: `success` must be true and the
-   returned `hostname` must match the `Origin` host, else `403`.
+   returned `hostname` must match the `Origin` host, else `403`. If
+   `siteverify` cannot be reached or the secret is not set, `503`: nothing
+   is stored, and the site shows its retry message.
 4. Field rules above, else `422` with the list of invalid field names
    (no echo of the values).
 5. Insert the request; `site` is the `Origin` host, `privacy_version` the

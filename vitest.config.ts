@@ -9,7 +9,13 @@ export default defineConfig(async () => {
     plugins: [
       cloudflareTest({
         config: true,
-        miniflare: { bindings: { TEST_MIGRATIONS: migrations } }
+        miniflare: {
+          bindings: {
+            TEST_MIGRATIONS: migrations,
+            // Turnstile's documented test secret that always passes; the tests mock siteverify.
+            TURNSTILE_SECRET: '1x0000000000000000000000000000000AA'
+          }
+        }
       })
     ],
     test: { setupFiles: ['./test/apply-migrations.ts'] }

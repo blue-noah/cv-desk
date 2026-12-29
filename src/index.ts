@@ -1,24 +1,15 @@
 // cv-desk: receives CV requests from the owner's sites. Step 1 is being built: for now the
-// Worker only answers on its home page.
-
-const securityHeaders = {
-  'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
-  'Referrer-Policy': 'no-referrer',
-  'X-Content-Type-Options': 'nosniff',
-  'X-Robots-Tag': 'noindex'
-};
+// Worker answers on its home page and accepts requests on /api/requests.
+import { text } from './http.ts';
+import { handleRequests } from './requests.ts';
 
 export default {
-  fetch(request): Response {
+  fetch(request, env): Response | Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === '/api/requests') return handleRequests(request, env);
     if (url.pathname === '/' && (request.method === 'GET' || request.method === 'HEAD')) {
-      return new Response('cv-desk: CV requests.\n', {
-        headers: { ...securityHeaders, 'Content-Type': 'text/plain; charset=utf-8' }
-      });
+      return text('cv-desk: CV requests.\n');
     }
-    return new Response('Not found.\n', {
-      status: 404,
-      headers: { ...securityHeaders, 'Content-Type': 'text/plain; charset=utf-8' }
-    });
+    return text('Not found.\n', 404);
   }
 } satisfies ExportedHandler<Env>;

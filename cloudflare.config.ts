@@ -17,6 +17,8 @@ export default defineConfig(async ({ mode }) => {
         // Created on the first deploy, in the EU jurisdiction: it cannot be changed later.
         DB: bindings.d1({ name: 'cv-desk', jurisdiction: 'eu' }),
         ALLOWED_ORIGINS: bindings.text(installation.allowedOrigins.join(',')),
+        // Set with `cf`, never written in a file. The tests use Turnstile's test secret.
+        TURNSTILE_SECRET: bindings.secret(),
         CONTROLLER_NAME: bindings.text(installation.controllerName),
         PRIVACY_CONTACT: bindings.text(installation.privacyContact),
         RETENTION_MONTHS: bindings.text(String(installation.retentionMonths))
