@@ -1,0 +1,5 @@
+# Dependencies' build scripts that pnpm may run: workerd (Cloudflare's local runtime) and
+# esbuild download the platform binaries that the tests need.
+allowBuilds:
+  esbuild: true
+  workerd: true

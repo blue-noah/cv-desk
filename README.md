@@ -35,6 +35,15 @@ reminders and statistics.
 
 - [Step 1 specification: CV requests](docs/spec/step-1-cv-requests.md)
 
+## Development
+
+Node.js (version in `.node-version`) and pnpm (version in `package.json`).
+
+```sh
+pnpm install
+pnpm run check   # types, formatting, lint, typecheck, tests in the Workers runtime
+```
+
 ## License
 
 [GNU Affero General Public License v3.0](LICENSE).

@@ -1,0 +1,8 @@
+{
+  "$comment": "Copy to installation.json (gitignored) and fill in your own values. The tests use this example.",
+  "domain": "cv.example.com",
+  "allowedOrigins": ["https://portfolio.example.com"],
+  "controllerName": "Jane Doe",
+  "privacyContact": "privacy@example.com",
+  "retentionMonths": 12
+}

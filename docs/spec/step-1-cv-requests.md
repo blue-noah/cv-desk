@@ -29,15 +29,15 @@ reminders, statistics and export come later and are out of scope (§12).
 
 One Cloudflare Worker on a custom domain (for example `cv.example.com`):
 
-| Piece | Cloudflare product | Role |
-|---|---|---|
-| API and pages | Workers | `POST /api/requests`, privacy note, admin |
-| Storage | D1, created with `jurisdiction: "eu"` | requests and their history |
-| Anti-bot | Turnstile (one widget, up to 10 hostnames) | token checked server-side |
-| Admin login | Cloudflare Access (Zero Trust free) | protects `/admin/*` |
-| Notice email | Email Service, Email Sending, `send_email` binding | one email per request, to the owner only |
-| Privacy contact | Email Service, Email Routing | forwards an alias (e.g. `privacy@`) to the owner |
-| Purge | Cron Trigger | nightly deletion of expired requests |
+| Piece           | Cloudflare product                                 | Role                                             |
+| --------------- | -------------------------------------------------- | ------------------------------------------------ |
+| API and pages   | Workers                                            | `POST /api/requests`, privacy note, admin        |
+| Storage         | D1, created with `jurisdiction: "eu"`              | requests and their history                       |
+| Anti-bot        | Turnstile (one widget, up to 10 hostnames)         | token checked server-side                        |
+| Admin login     | Cloudflare Access (Zero Trust free)                | protects `/admin/*`                              |
+| Notice email    | Email Service, Email Sending, `send_email` binding | one email per request, to the owner only         |
+| Privacy contact | Email Service, Email Routing                       | forwards an alias (e.g. `privacy@`) to the owner |
+| Purge           | Cron Trigger                                       | nightly deletion of expired requests             |
 
 On the free plan `send_email` can only reach verified destination addresses;
 the binding is also pinned with `destination_address`, so the Worker cannot
@@ -49,18 +49,18 @@ email anyone but the owner even if the code is wrong.
 
 Called with `fetch` from an allowed site. JSON body:
 
-| Field | Required | Rule |
-|---|---|---|
-| `name` | yes | 2–100 chars, trimmed |
-| `email` | yes | ≤ 254 chars, one `@`, a dot in the domain part |
-| `reason` | yes | `open-position` \| `consulting` \| `talent-search` \| `other` |
-| `message` | yes | 20–2000 chars |
-| `company` | no | ≤ 100 chars |
-| `role` | no | ≤ 100 chars (the sender's role: HR, hiring manager, recruiter…) |
-| `link` | no | `https://` URL, ≤ 500 chars |
-| `consent` | yes | must be `true` |
-| `lang` | yes | `it` \| `en` |
-| `turnstileToken` | yes | from the widget |
+| Field            | Required | Rule                                                            |
+| ---------------- | -------- | --------------------------------------------------------------- |
+| `name`           | yes      | 2–100 chars, trimmed                                            |
+| `email`          | yes      | ≤ 254 chars, one `@`, a dot in the domain part                  |
+| `reason`         | yes      | `open-position` \| `consulting` \| `talent-search` \| `other`   |
+| `message`        | yes      | 20–2000 chars                                                   |
+| `company`        | no       | ≤ 100 chars                                                     |
+| `role`           | no       | ≤ 100 chars (the sender's role: HR, hiring manager, recruiter…) |
+| `link`           | no       | `https://` URL, ≤ 500 chars                                     |
+| `consent`        | yes      | must be `true`                                                  |
+| `lang`           | yes      | `it` \| `en`                                                    |
+| `turnstileToken` | yes      | from the widget                                                 |
 
 Server-side, in this order; the first failure ends the request:
 
@@ -125,7 +125,7 @@ CREATE TABLE request_events (
 );
 ```
 
-Migrations live in `migrations/` and are applied with Wrangler.
+Migrations live in `migrations/` and are applied with `cf d1 migrations`.
 
 ## 6. Notice email
 
@@ -157,21 +157,24 @@ Worker also refuses any `/admin/*` request where `ctx.access` is undefined
 
 ## 8. Configuration
 
-Everything specific to one installation lives outside the repository:
+The Worker is described by `cloudflare.config.ts` (the `cf` CLI's format), which is
+the same for everyone. Everything specific to one installation comes from
+`installation.json`, which is gitignored; the repository ships
+`installation.example.json`, which the tests use. The bindings:
 
-| Name | Kind | Example |
-|---|---|---|
-| `ALLOWED_ORIGINS` | var | `https://portfolio.example.com,https://other.example.com` |
-| `TURNSTILE_SECRET` | secret | — |
-| `CONTROLLER_NAME` | var | `Jane Doe` |
-| `PRIVACY_CONTACT` | var | `privacy@example.com` |
-| `RETENTION_MONTHS` | var | `12` |
-| `NOTIFY_FROM` | var | `cv-desk@example.com` |
-| `NOTIFY` | `send_email` binding with `destination_address` | owner's verified address |
-| `DB` | D1 binding | database created with EU jurisdiction |
+| Name               | Kind                                            | Example                                                   |
+| ------------------ | ----------------------------------------------- | --------------------------------------------------------- |
+| `ALLOWED_ORIGINS`  | var                                             | `https://portfolio.example.com,https://other.example.com` |
+| `TURNSTILE_SECRET` | secret                                          | —                                                         |
+| `CONTROLLER_NAME`  | var                                             | `Jane Doe`                                                |
+| `PRIVACY_CONTACT`  | var                                             | `privacy@example.com`                                     |
+| `RETENTION_MONTHS` | var                                             | `12`                                                      |
+| `NOTIFY_FROM`      | var                                             | `cv-desk@example.com`                                     |
+| `NOTIFY`           | `send_email` binding with `destination_address` | owner's verified address                                  |
+| `DB`               | D1 binding                                      | created on the first deploy, in the EU jurisdiction       |
 
-The repository ships `wrangler.example.jsonc`; the real `wrangler.jsonc` is
-gitignored. The Turnstile site key is public and belongs to each site.
+Secrets are set with `cf`, never written in a file. The Turnstile site key is
+public and belongs to each site.
 
 ## 9. Retention
 
@@ -191,7 +194,7 @@ logged, nothing else.
 ## 11. Quality
 
 - TypeScript, strict. pnpm. ESLint, Prettier.
-- Tests with Vitest and `@cloudflare/vitest-pool-workers`, against a local
+- Tests with Vitest and `@cloudflare/vitest-plugin`, against a local
   D1 with the migrations applied: validation, origin and Turnstile checks
   (Turnstile's documented test keys), admin fail-closed, purge, email skip.
 - CI on GitHub Actions: lint, typecheck, test. No deploy from CI in step 1.
