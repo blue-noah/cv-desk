@@ -8,3 +8,4 @@ coverage/
 .cloudflare/
 # The installation's own values (domain, origins, addresses): see installation.example.json.
 installation.json
+_site/

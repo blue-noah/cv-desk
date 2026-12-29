@@ -12,7 +12,8 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm run types && pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test"
+    "check": "pnpm run types && pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run docs",
+    "docs": "node scripts/build-docs.ts"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.13.2",
@@ -20,6 +21,7 @@
     "@types/node": "^26.6.12",
     "cf": "1.4.0",
     "eslint": "^10.17.0",
+    "marked": "^18.4.4",
     "prettier": "^3.10.3",
     "typescript": "6.0.3",
     "typescript-eslint": "^8.77.0",
