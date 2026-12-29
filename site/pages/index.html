@@ -1,0 +1,214 @@
+<section class="hero">
+  <div class="container">
+    <ul class="eyebrow" aria-label="At a glance">
+      <li>Open source, AGPL-3.0</li>
+      <li>Self-hosted on Cloudflare</li>
+      <li>Free tier</li>
+    </ul>
+    <h1>Your CV, on request.</h1>
+    <p class="lead">
+      cv-desk is a self-hosted desk for job applications. Your portfolio sites keep their own look
+      and host a short form; cv-desk checks each request, stores it in the EU, tells you about it
+      and helps you answer. Your CV never becomes public.
+    </p>
+    <div class="actions">
+      <a class="button button--primary" href="spec.html">Read the specification</a>
+      <a class="button" href="https://github.com/blue-noah/cv-desk">View on GitHub</a>
+    </div>
+    <div class="notice" role="note">
+      <p>
+        <strong>In development.</strong> Step 1, CV requests, is being built. Nothing is ready to
+        install yet: the installation guide arrives with the first release, v0.1.0.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="how">
+  <div class="container">
+    <h2 class="section-title" id="how">How it works</h2>
+    <p class="section-intro">
+      One small Worker on your own Cloudflare account serves every site you own. It never sends your
+      CV: you do, from your own mailbox, once you have read who is asking and why.
+    </p>
+
+    <figure class="diagram">
+      <svg
+        viewBox="0 0 800 280"
+        role="img"
+        aria-labelledby="diagram-title diagram-desc"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <title id="diagram-title">How a CV request flows through cv-desk</title>
+        <desc id="diagram-desc">
+          A form on a portfolio site posts the request to the cv-desk Worker. The Worker stores it
+          in a D1 database in the EU and emails a notice to the owner. The owner reviews requests on
+          an admin page behind Cloudflare Access.
+        </desc>
+        <defs>
+          <marker
+            id="arrow"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto-start-reverse"
+          >
+            <path class="arrowhead" d="M0 0 L10 5 L0 10 z" />
+          </marker>
+        </defs>
+
+        <rect class="box" x="10" y="100" width="170" height="80" rx="12" />
+        <text class="label" x="95" y="134" text-anchor="middle">Your portfolio site</text>
+        <text class="sub" x="95" y="156" text-anchor="middle">form + Turnstile</text>
+
+        <rect class="box box--core" x="305" y="95" width="190" height="90" rx="14" />
+        <text class="label" x="400" y="133" text-anchor="middle">cv-desk Worker</text>
+        <text class="sub" x="400" y="155" text-anchor="middle">checks, stores, notifies</text>
+        <text class="sub" x="400" y="210" text-anchor="middle">nightly purge (Cron)</text>
+
+        <rect class="box" x="620" y="10" width="170" height="64" rx="12" />
+        <text class="label" x="705" y="38" text-anchor="middle">D1 database</text>
+        <text class="sub" x="705" y="58" text-anchor="middle">EU jurisdiction</text>
+
+        <rect class="box" x="620" y="108" width="170" height="64" rx="12" />
+        <text class="label" x="705" y="136" text-anchor="middle">Notice email</text>
+        <text class="sub" x="705" y="156" text-anchor="middle">to your inbox only</text>
+
+        <rect class="box" x="620" y="206" width="170" height="64" rx="12" />
+        <text class="label" x="705" y="234" text-anchor="middle">Admin page</text>
+        <text class="sub" x="705" y="254" text-anchor="middle">behind Cloudflare Access</text>
+
+        <path class="edge" d="M180 140 H300" marker-end="url(#arrow)" />
+        <text class="edge-label" x="240" y="128" text-anchor="middle">POST</text>
+
+        <path class="edge" d="M495 120 C 560 120, 560 42, 615 42" marker-end="url(#arrow)" />
+        <path class="edge" d="M495 140 H615" marker-end="url(#arrow)" />
+        <path
+          class="edge"
+          d="M495 160 C 560 160, 560 238, 615 238"
+          marker-start="url(#arrow)"
+          marker-end="url(#arrow)"
+        />
+      </svg>
+    </figure>
+
+    <ol class="steps">
+      <li>
+        <strong>A visitor asks</strong>
+        They fill in the form on your site. Turnstile checks that they are a person, without
+        cookies.
+      </li>
+      <li>
+        <strong>cv-desk checks and stores</strong>
+        The request must come from one of your sites. Valid requests go into D1, in the EU
+        jurisdiction.
+      </li>
+      <li>
+        <strong>You get a notice</strong>
+        An email reaches your inbox, and only yours. Reply to it and you are writing to the
+        requester.
+      </li>
+      <li>
+        <strong>You decide and track</strong>
+        Review, answer and follow every request on your private page. After the retention period, it
+        is deleted.
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="principles">
+  <div class="container">
+    <h2 class="section-title" id="principles">Built on a few firm principles</h2>
+    <p class="section-intro">
+      cv-desk handles personal data, so it says exactly what it does and does no more.
+    </p>
+    <div class="cards">
+      <article class="card">
+        <h3>Your sites, your style</h3>
+        <p>One service for every site you own. Each site keeps its own form and its own look.</p>
+      </article>
+      <article class="card">
+        <h3>Collect little</h3>
+        <p>
+          Only what the form asks. No IP address, no user agent, no cookies, no tracking of any
+          kind.
+        </p>
+      </article>
+      <article class="card">
+        <h3>Keep it briefly</h3>
+        <p>
+          Every request is deleted after a retention period you choose, counted from the last
+          activity.
+        </p>
+      </article>
+      <article class="card">
+        <h3>Data stays in the EU</h3>
+        <p>The database is created in D1's EU jurisdiction, which cannot change afterwards.</p>
+      </article>
+      <article class="card">
+        <h3>Private by default</h3>
+        <p>
+          The admin page sits behind Cloudflare Access, and the Worker refuses any request Access
+          did not authenticate.
+        </p>
+      </article>
+      <article class="card">
+        <h3>Yours to run</h3>
+        <p>
+          Single user, on your own Cloudflare account, within its free plans. No hosted service sees
+          your data.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="roadmap">
+  <div class="container">
+    <h2 class="section-title" id="roadmap">Roadmap</h2>
+    <p class="section-intro">
+      From the requests you receive to the applications you send, in small steps.
+    </p>
+    <ol class="roadmap">
+      <li data-state="current">
+        <h3>Step 1: CV requests <span class="tag">In progress</span></h3>
+        <p>
+          The form API, storage, notice email, private admin and automatic deletion.
+          <a href="spec.html">Specification</a>.
+        </p>
+      </li>
+      <li>
+        <h3>Step 2: outbound applications</h3>
+        <p>Track the applications you send: company, role, status, dates.</p>
+      </li>
+      <li>
+        <h3>Step 3: one desk for both</h3>
+        <p>Link the requests you receive to the applications you send.</p>
+      </li>
+      <li>
+        <h3>Later</h3>
+        <p>Reminders, statistics and export.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="stack">
+  <div class="container">
+    <h2 class="section-title" id="stack">Built with</h2>
+    <p class="section-intro">Cloudflare's developer platform, and nothing else at runtime.</p>
+    <ul class="stack">
+      <li>Workers</li>
+      <li>D1</li>
+      <li>Turnstile</li>
+      <li>Access</li>
+      <li>Email Service</li>
+      <li>Cron Triggers</li>
+      <li>TypeScript</li>
+      <li>Vitest in workerd</li>
+    </ul>
+  </div>
+</section>

@@ -31,7 +31,11 @@ reminders and statistics.
 - **Free tier first.** Every part runs on Cloudflare's free plans.
 - **Collect little, keep it briefly, say exactly what happens.**
 
-## Design
+## Documentation
+
+**[blue-noah.github.io/cv-desk](https://blue-noah.github.io/cv-desk/)**: overview,
+specification and privacy model. The site is built from this repository by
+`pnpm run docs` (sources in `site/` and `docs/`).
 
 - [Step 1 specification: CV requests](docs/spec/step-1-cv-requests.md)
 
@@ -41,7 +45,8 @@ Node.js (version in `.node-version`) and pnpm (version in `package.json`).
 
 ```sh
 pnpm install
-pnpm run check   # types, formatting, lint, typecheck, tests in the Workers runtime
+pnpm run check   # types, formatting, lint, typecheck, tests in the Workers runtime, docs
+pnpm run docs    # the documentation site, in _site/
 ```
 
 ## License

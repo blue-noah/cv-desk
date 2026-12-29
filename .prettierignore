@@ -2,3 +2,4 @@ node_modules/
 .cloudflare/
 pnpm-lock.yaml
 LICENSE
+_site/

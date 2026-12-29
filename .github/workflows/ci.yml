@@ -44,3 +44,5 @@ jobs:
         run: pnpm run typecheck
       - name: Tests in the Workers runtime
         run: pnpm run test
+      - name: Documentation site builds
+        run: pnpm run docs
