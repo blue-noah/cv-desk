@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+dist/
+coverage/
+.dev.vars*
+# The installation's own configuration: domain, allowed origins, addresses, ids.
+wrangler.jsonc
+.DS_Store
