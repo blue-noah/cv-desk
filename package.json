@@ -1,0 +1,28 @@
+{
+  "name": "cv-desk",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "scripts": {
+    "types": "cf workers types --mode test",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm run types && pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "cf": "1.4.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}

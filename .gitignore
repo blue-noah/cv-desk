@@ -3,6 +3,8 @@ node_modules/
 dist/
 coverage/
 .dev.vars*
-# The installation's own configuration: domain, allowed origins, addresses, ids.
-wrangler.jsonc
 .DS_Store
+# cf's local state and generated types (pnpm run types).
+.cloudflare/
+# The installation's own values (domain, origins, addresses): see installation.example.json.
+installation.json

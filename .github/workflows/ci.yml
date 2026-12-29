@@ -1,0 +1,46 @@
+name: CI
+
+# Formatting, lint, types and tests, on pull requests and on main. No deploy: each
+# installation deploys from its owner's machine (docs/spec/step-1-cv-requests.md, section 11).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per branch or PR. A newer push cancels a PR's run, never one on main.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1, version from packageManager
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Generate the Worker's types
+        run: pnpm run types
+      - name: Formatting
+        run: pnpm run format:check
+      - name: Lint
+        run: pnpm run lint
+      - name: Types
+        run: pnpm run typecheck
+      - name: Tests in the Workers runtime
+        run: pnpm run test

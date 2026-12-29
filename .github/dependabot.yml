@@ -1,0 +1,19 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Leave new releases a few days to be pulled if they are bad.
+    cooldown:
+      default-days: 3
+    groups:
+      dev-minor-patch:
+        update-types: [minor, patch]
