@@ -4,5 +4,6 @@
   "allowedOrigins": ["https://portfolio.example.com"],
   "controllerName": "Jane Doe",
   "privacyContact": "privacy@example.com",
-  "retentionMonths": 12
+  "retentionMonths": 12,
+  "notify": { "from": "cv-desk@example.com", "to": "owner@example.com" }
 }

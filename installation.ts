@@ -13,6 +13,13 @@ export interface Installation {
   privacyContact: string;
   /** Months after the last activity before a request is deleted. */
   retentionMonths: number;
+  /** Optional: one email to the owner for each request. Leave it out to send none. */
+  notify?: {
+    /** The sender, on a domain set up for Email Sending, such as cv-desk@example.com. */
+    from: string;
+    /** The owner's verified address: the only one the Worker can write to. */
+    to: string;
+  };
 }
 
 export async function loadInstallation(mode: string | undefined): Promise<Installation> {

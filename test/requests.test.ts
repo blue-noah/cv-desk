@@ -1,62 +1,15 @@
 import { env, exports } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
-// installation.example.json allows this origin.
-const ORIGIN = 'https://portfolio.example.com';
-const ENDPOINT = 'https://cv.example.com/api/requests';
-
-const valid = {
-  name: 'Ada Lovelace',
-  email: 'ada@example.org',
-  reason: 'open-position',
-  message: 'We are hiring a backend engineer and your profile fits.',
-  company: 'Analytical Engines',
-  role: 'Hiring manager',
-  link: 'https://example.org/jobs/42',
-  consent: true,
-  lang: 'en',
-  turnstileToken: 'XXXX.DUMMY.TOKEN.XXXX'
-};
-
-/** The valid request without the given fields. */
-function without(...fields: (keyof typeof valid)[]): Partial<typeof valid> {
-  return Object.fromEntries(
-    Object.entries(valid).filter(([field]) => !fields.includes(field as keyof typeof valid))
-  );
-}
-
-/**
- * Makes siteverify answer as given, and returns the spy to inspect its calls. The answer is
- * built on each call: Workers refuses a body made in another request's context.
- */
-function siteverify(answer: () => Response | Error) {
-  return vi.spyOn(globalThis, 'fetch').mockImplementation(() => {
-    const result = answer();
-    return result instanceof Error ? Promise.reject(result) : Promise.resolve(result);
-  });
-}
-
-function turnstileSays(success: boolean, hostname = 'portfolio.example.com') {
-  return siteverify(() => Response.json({ success, hostname }));
-}
-
-function post(
-  body: unknown,
-  { origin = ORIGIN, raw }: { origin?: string | null; raw?: string } = {}
-): Promise<Response> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (origin !== null) headers['Origin'] = origin;
-  return exports.default.fetch(ENDPOINT, {
-    method: 'POST',
-    headers,
-    body: raw ?? JSON.stringify(body)
-  });
-}
-
-async function storedRequests() {
-  const { results } = await env.DB.prepare('SELECT * FROM requests').all();
-  return results;
-}
+import {
+  ENDPOINT,
+  ORIGIN,
+  post,
+  siteverify,
+  storedRequests,
+  turnstileSays,
+  valid,
+  without
+} from './helpers.ts';
 
 beforeEach(async () => {
   await env.DB.exec('DELETE FROM requests');
