@@ -136,12 +136,15 @@ Migrations live in `migrations/` and are applied with `cf d1 migrations`.
 ## 6. Notice email
 
 - From the configured sender (e.g. `cv-desk@example.com`), to the binding's
-  fixed destination, `Reply-To` set to the requester's address, so a plain
-  reply in the owner's mailbox goes to them.
+  fixed destination (`NOTIFY_TO`, the same address), `Reply-To` set to the
+  requester's address, so a plain reply in the owner's mailbox goes to them.
 - Subject: `CV request: <name> (<company or site>)`.
 - Plain-text body: every field, the site, the language, and a link to the
   request in the admin page.
-- Optional: if `NOTIFY` is not configured the step is skipped.
+- Sent after the answer (`waitUntil`), so it never delays or fails the
+  request; a failure is logged with the request id and the error's kind only.
+- Optional: without `notify` in `installation.json` the binding does not
+  exist and the step is skipped.
 
 ## 7. Admin (`/admin/*`)
 
@@ -176,6 +179,7 @@ the same for everyone. Everything specific to one installation comes from
 | `PRIVACY_CONTACT`  | var                                             | `privacy@example.com`                                     |
 | `RETENTION_MONTHS` | var                                             | `12`                                                      |
 | `NOTIFY_FROM`      | var                                             | `cv-desk@example.com`                                     |
+| `NOTIFY_TO`        | var                                             | owner's verified address                                  |
 | `NOTIFY`           | `send_email` binding with `destination_address` | owner's verified address                                  |
 | `DB`               | D1 binding                                      | created on the first deploy, in the EU jurisdiction       |
 

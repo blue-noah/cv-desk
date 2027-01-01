@@ -1,5 +1,6 @@
 // POST /api/requests: a visitor of an allowed site asks for the CV (spec §4).
 import { json, readText } from './http.ts';
+import { sendNotice } from './notice.ts';
 import { PRIVACY_VERSION } from './privacy.ts';
 import { verifyTurnstile } from './turnstile.ts';
 import { validateRequest } from './validate.ts';
@@ -23,7 +24,11 @@ function corsHeaders(origin: string): Record<string, string> {
   };
 }
 
-export async function handleRequests(request: Request, env: Env): Promise<Response> {
+export async function handleRequests(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext
+): Promise<Response> {
   if (request.method !== 'POST' && request.method !== 'OPTIONS') {
     return json({ ok: false, error: 'method' }, 405, { Allow: 'POST, OPTIONS' });
   }
@@ -96,7 +101,8 @@ export async function handleRequests(request: Request, env: Env): Promise<Respon
     ).bind(id, now)
   ]);
 
-  // 6. The notice email comes in a later change.
+  // 6. The notice email, after the answer: it never delays or fails the request.
+  ctx.waitUntil(sendNotice(env, { ...cv, id, site, createdAt: now }, new URL(request.url).origin));
 
   // 7. Done.
   return json({ ok: true }, 201, cors);

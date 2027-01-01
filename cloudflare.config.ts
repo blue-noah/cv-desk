@@ -6,6 +6,7 @@ import { loadInstallation } from './installation.ts';
 
 export default defineConfig(async ({ mode }) => {
   const installation = await loadInstallation(mode);
+  const { notify } = installation;
   return {
     worker: {
       name: 'cv-desk',
@@ -21,7 +22,17 @@ export default defineConfig(async ({ mode }) => {
         TURNSTILE_SECRET: bindings.secret(),
         CONTROLLER_NAME: bindings.text(installation.controllerName),
         PRIVACY_CONTACT: bindings.text(installation.privacyContact),
-        RETENTION_MONTHS: bindings.text(String(installation.retentionMonths))
+        RETENTION_MONTHS: bindings.text(String(installation.retentionMonths)),
+        // The notice email: pinned to the owner's address, so the Worker cannot write to
+        // anyone else even if the code is wrong. Without `notify` the binding does not exist.
+        ...(notify && {
+          NOTIFY: bindings.sendEmail({
+            destinationAddress: notify.to,
+            allowedSenderAddresses: [notify.from]
+          }),
+          NOTIFY_FROM: bindings.text(notify.from),
+          NOTIFY_TO: bindings.text(notify.to)
+        })
       }
     }
   };
