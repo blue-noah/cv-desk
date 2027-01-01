@@ -20,6 +20,8 @@ export default defineConfig(async ({ mode }) => {
         ALLOWED_ORIGINS: bindings.text(installation.allowedOrigins.join(',')),
         // Set with `cf`, never written in a file. The tests use Turnstile's test secret.
         TURNSTILE_SECRET: bindings.secret(),
+        // The Worker lets into /admin only this identity, even if the Access policy is wrong.
+        ADMIN_EMAIL: bindings.text(installation.adminEmail),
         CONTROLLER_NAME: bindings.text(installation.controllerName),
         PRIVACY_CONTACT: bindings.text(installation.privacyContact),
         RETENTION_MONTHS: bindings.text(String(installation.retentionMonths)),

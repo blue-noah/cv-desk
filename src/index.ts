@@ -1,6 +1,7 @@
 // cv-desk: receives CV requests from the owner's sites. Step 1 is being built: for now the
-// Worker serves its home page and privacy note, and accepts requests on /api/requests, with
-// a notice email.
+// Worker serves its home page and privacy note, accepts requests on /api/requests with a
+// notice email, and gives the owner their private pages under /admin.
+import { handleAdmin } from './admin.ts';
 import { html, styles } from './html.ts';
 import { text } from './http.ts';
 import { privacyPage } from './privacy.ts';
@@ -28,6 +29,9 @@ export default {
   fetch(request, env, ctx): Response | Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/api/requests') return handleRequests(request, env, ctx);
+    if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) {
+      return handleAdmin(request, env, ctx);
+    }
     const page = pages[url.pathname];
     if (page === undefined) return text('Not found.\n', 404);
     if (request.method !== 'GET' && request.method !== 'HEAD') {
