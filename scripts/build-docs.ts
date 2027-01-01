@@ -108,6 +108,7 @@ function layout(page: Page, content: string): string {
 <meta property="og:description" content="${escapeHtml(page.description)}">
 <meta property="og:url" content="${url}">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -139,7 +140,7 @@ ${content}
 
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
-for (const asset of ['style.css', 'logo.svg']) {
+for (const asset of ['style.css', 'logo.svg', 'apple-touch-icon.png']) {
   await copyFile(new URL(`site/${asset}`, root), new URL(asset, out));
 }
 for (const page of pages) {
