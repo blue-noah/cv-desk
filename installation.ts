@@ -11,6 +11,8 @@ export interface Installation {
   controllerName: string;
   /** The address the privacy note gives for questions about the data. */
   privacyContact: string;
+  /** The owner's address, as Cloudflare Access reports it: the only one let into /admin. */
+  adminEmail: string;
   /** Months after the last activity before a request is deleted. */
   retentionMonths: number;
   /** Optional: one email to the owner for each request. Leave it out to send none. */
