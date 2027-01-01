@@ -1,6 +1,6 @@
 // The cv-desk Worker. Everything that belongs to one installation comes from
 // installation.json (see installation.ts), so this file stays the same for everyone.
-import { bindings, defineConfig } from 'cf/config';
+import { bindings, defineConfig, triggers } from 'cf/config';
 import * as entrypoint from './src/index.ts' with { type: 'cf-worker' };
 import { loadInstallation } from './installation.ts';
 
@@ -14,6 +14,8 @@ export default defineConfig(async ({ mode }) => {
       entrypoint,
       domains: [installation.domain],
       workersDev: false,
+      // The nightly purge of expired requests (spec §9). Cron times are in UTC.
+      triggers: [triggers.scheduled({ schedule: '0 3 * * *' })],
       env: {
         // Created on the first deploy, in the EU jurisdiction: it cannot be changed later.
         DB: bindings.d1({ name: 'cv-desk', jurisdiction: 'eu' }),

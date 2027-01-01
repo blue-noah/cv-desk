@@ -204,9 +204,19 @@ public and belongs to each site.
 
 ## 9. Retention
 
-A Cron Trigger runs nightly and deletes requests whose `last_activity_at` is
-older than `RETENTION_MONTHS` (events go with them by cascade). The count is
-logged, nothing else.
+A Cron Trigger runs nightly, at 03:00 UTC, and deletes requests whose
+`last_activity_at` is older than `RETENTION_MONTHS` (events go with them by
+cascade). The count of deleted requests is logged, nothing else.
+
+- The limit is the run's scheduled time minus `RETENTION_MONTHS` calendar
+  months, in UTC. On a day the earlier month lacks, it is that month's last day:
+  one month before 31 March is the end of February.
+- A request whose last activity is exactly at the limit stays until the next
+  night.
+- The count comes from `DELETE … RETURNING id`: D1's `meta.changes` also counts
+  the events deleted by cascade.
+- If `RETENTION_MONTHS` is not a whole number of at least 1, the run fails and
+  deletes nothing; the privacy pages fail with it, so the mistake shows.
 
 ## 10. Site integration (reference: the owner's first site)
 

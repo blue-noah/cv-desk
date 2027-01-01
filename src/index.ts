@@ -1,11 +1,13 @@
 // cv-desk: receives CV requests from the owner's sites. Step 1 is being built: for now the
 // Worker serves its home page and privacy note, accepts requests on /api/requests with a
-// notice email, and gives the owner their private pages under /admin.
+// notice email, gives the owner their private pages under /admin, and deletes expired
+// requests every night.
 import { handleAdmin } from './admin.ts';
 import { html, styles } from './html.ts';
 import { text } from './http.ts';
 import { privacyPage } from './privacy.ts';
 import { handleRequests } from './requests.ts';
+import { purgeExpired } from './retention.ts';
 
 function home(): Response {
   return html({
@@ -38,5 +40,11 @@ export default {
       return text('Method not allowed.\n', 405, { Allow: 'GET, HEAD' });
     }
     return page(env);
+  },
+
+  // The Cron Trigger of cloudflare.config.ts. Only the count is logged: nothing about who.
+  async scheduled(controller, env): Promise<void> {
+    const deleted = await purgeExpired(env, new Date(controller.scheduledTime));
+    console.log(`purge: ${String(deleted)} expired requests deleted`);
   }
 } satisfies ExportedHandler<Env>;

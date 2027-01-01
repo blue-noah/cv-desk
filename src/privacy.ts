@@ -3,6 +3,7 @@
 // configuration. Change PRIVACY_VERSION whenever the text changes: every stored request
 // records the version its sender saw.
 import { escapeHtml, html } from './html.ts';
+import { retentionMonths } from './retention.ts';
 
 export const PRIVACY_VERSION = '2026-12-29';
 
@@ -13,14 +14,10 @@ interface NoteValues {
 }
 
 function values(env: Env): NoteValues {
-  const months = Number(env.RETENTION_MONTHS);
-  if (!Number.isInteger(months) || months < 1) {
-    throw new Error('RETENTION_MONTHS must be a whole number of months, 1 or more');
-  }
   return {
     controller: escapeHtml(env.CONTROLLER_NAME),
     contact: escapeHtml(env.PRIVACY_CONTACT),
-    months
+    months: retentionMonths(env)
   };
 }
 
