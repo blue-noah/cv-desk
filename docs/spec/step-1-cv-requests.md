@@ -91,13 +91,17 @@ is used transiently only to call Turnstile and is not persisted.
 The privacy note in Italian and English, rendered from the approved text with
 the configured values (controller name, contact address, retention months).
 Its version is a constant in the code, bumped whenever the text changes.
+Each page links the other language and shows the version. The note names
+the Italian supervisory authority: an installation elsewhere changes that
+sentence in `src/privacy.ts` and bumps the version.
 
 ### `GET /`
 
 A one-line page saying what the service is, linking to the privacy note.
 
 All public pages: `X-Robots-Tag: noindex`, strict CSP, no third-party
-resources, no cookies.
+resources, no cookies. Their one stylesheet is served by the Worker at
+`/style.css`.
 
 ## 5. Data model (D1)
 
