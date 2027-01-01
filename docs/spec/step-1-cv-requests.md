@@ -91,13 +91,17 @@ is used transiently only to call Turnstile and is not persisted.
 The privacy note in Italian and English, rendered from the approved text with
 the configured values (controller name, contact address, retention months).
 Its version is a constant in the code, bumped whenever the text changes.
+Each page links the other language and shows the version. The note names
+the Italian supervisory authority: an installation elsewhere changes that
+sentence in `src/privacy.ts` and bumps the version.
 
 ### `GET /`
 
 A one-line page saying what the service is, linking to the privacy note.
 
 All public pages: `X-Robots-Tag: noindex`, strict CSP, no third-party
-resources, no cookies.
+resources, no cookies. Their one stylesheet is served by the Worker at
+`/style.css`.
 
 ## 5. Data model (D1)
 
@@ -149,19 +153,30 @@ Migrations live in `migrations/` and are applied with `cf d1 migrations`.
 ## 7. Admin (`/admin/*`)
 
 Behind a Cloudflare Access application that allows only the owner. The
-Worker also refuses any `/admin/*` request where `ctx.access` is undefined
-(fail closed), so a misconfigured Access policy cannot expose the data.
+Worker also refuses any `/admin/*` request where `ctx.access` is undefined,
+or where the identity Access reports is not `ADMIN_EMAIL` (fail closed), so
+a misconfigured Access policy cannot expose the data.
 
 - **List:** newest first, filter by status, shows name, company, reason,
   site, date, status.
 - **Detail:** all fields and the event history.
 - **Actions:** change status, add a private note, reply (a `mailto:` with a
   prefilled subject), export the request as JSON (right to portability),
-  delete now (right to erasure). Every action except delete updates
-  `last_activity_at`.
-- Server-rendered HTML, no framework, no third-party resources. Every
-  value is HTML-escaped. State-changing forms are `POST` and check that
-  `Origin` equals the service's own origin.
+  delete now (right to erasure), after ticking a confirmation. A status
+  change and a note update `last_activity_at` and add an event; a status
+  set to the one it has changes nothing. The reply link and the export
+  change nothing: after replying, the owner records it with a status or
+  a note.
+- Routes: `/admin` sends to `/admin/requests` (`?status=` filters);
+  `/admin/requests/<id>` and `/admin/requests/<id>/export`; forms post to
+  `/admin/requests/<id>/status`, `/notes` and `/delete`, then redirect
+  with `303`.
+- The reply subject is in the request's language: "La tua richiesta di CV"
+  or "Your CV request".
+- Server-rendered HTML, no framework, no scripts, no third-party
+  resources, `Cache-Control: no-store`. Every value is HTML-escaped.
+  State-changing forms are `POST` and check that `Origin` equals the
+  service's own origin.
 - Language: English in step 1.
 
 ## 8. Configuration
@@ -175,6 +190,7 @@ the same for everyone. Everything specific to one installation comes from
 | ------------------ | ----------------------------------------------- | --------------------------------------------------------- |
 | `ALLOWED_ORIGINS`  | var                                             | `https://portfolio.example.com,https://other.example.com` |
 | `TURNSTILE_SECRET` | secret                                          | —                                                         |
+| `ADMIN_EMAIL`      | var                                             | the owner's address, as Access reports it                 |
 | `CONTROLLER_NAME`  | var                                             | `Jane Doe`                                                |
 | `PRIVACY_CONTACT`  | var                                             | `privacy@example.com`                                     |
 | `RETENTION_MONTHS` | var                                             | `12`                                                      |
