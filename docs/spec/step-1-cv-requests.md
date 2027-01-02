@@ -247,7 +247,9 @@ cascade). The count of deleted requests is logged, nothing else.
 - Tests with Vitest and `@cloudflare/vitest-plugin`, against a local
   D1 with the migrations applied: validation, origin and Turnstile checks
   (Turnstile's documented test keys), admin fail-closed, purge, email skip.
-- CI on GitHub Actions: lint, typecheck, test. No deploy from CI in step 1.
+- CI on GitHub Actions: lint, typecheck, test, and a build of the Worker with
+  the example installation (Vite and the Cloudflare Vite plugin, which
+  `cf build` and `cf deploy` use). No deploy from CI in step 1.
 - Secret scanning and push protection on.
 - README says "in development, not ready to install" until v0.1.0.
 - A security review precedes v0.1.0 and the first link from a real site.

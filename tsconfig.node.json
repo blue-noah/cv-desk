@@ -15,6 +15,6 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["vitest.config.ts", "scripts"],
+  "include": ["vitest.config.ts", "vite.config.ts", "scripts"],
   "$comment": "Files that run in Node (config), apart from the Worker's own code in tsconfig.json."
 }
