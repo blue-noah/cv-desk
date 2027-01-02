@@ -3,6 +3,8 @@
 export const securityHeaders: Record<string, string> = {
   'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
   'Referrer-Policy': 'no-referrer',
+  // HTTPS only, for a year, on this hostname alone: the owner's other subdomains are theirs.
+  'Strict-Transport-Security': 'max-age=31536000',
   'X-Content-Type-Options': 'nosniff',
   'X-Robots-Tag': 'noindex'
 };

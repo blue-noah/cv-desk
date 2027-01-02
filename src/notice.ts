@@ -17,6 +17,9 @@ export function noticeText(request: StoredRequest, adminUrl: string): string {
   return [
     'A new CV request.',
     '',
+    // Before anything the sender wrote, so a message cannot put a fake link above it.
+    `Open it: ${adminUrl}`,
+    '',
     `Name:     ${request.name}`,
     `Email:    ${request.email}`,
     `Company:  ${request.company ?? none}`,
@@ -30,8 +33,6 @@ export function noticeText(request: StoredRequest, adminUrl: string): string {
     'Message:',
     '',
     request.message,
-    '',
-    `Open it: ${adminUrl}`,
     '',
     `Reply to this email to answer ${request.name}.`
   ].join('\n');

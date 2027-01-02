@@ -40,7 +40,7 @@ describe('POST /api/requests, accepted', () => {
       link: 'https://example.org/jobs/42',
       site: 'portfolio.example.com',
       lang: 'en',
-      privacy_version: '2026-12-29'
+      privacy_version: '2027-01-02'
     });
     const events = await env.DB.prepare('SELECT kind FROM request_events WHERE request_id = ?')
       .bind(stored?.['id'])
@@ -226,6 +226,18 @@ describe('POST /api/requests, field rules', () => {
     ['email', '@example.org'],
     ['email', 'ada lovelace@example.org'],
     ['email', `${'a'.repeat(250)}@example.org`],
+    ['email', 'Ada <ada@example.org>'],
+    ['email', '"ada"@example.org'],
+    ['email', 'ada@example.org,'],
+    ['email', 'ada@example.org;x'],
+    ['email', 'ada@[127.0.0.1]'],
+    ['email', 'ada(x)@example.org'],
+    ['email', 'ada\\@example.org'],
+    ['name', 'Ada \u202Eecalevol'],
+    ['name', '\u2066Ada\u2069'],
+    ['company', 'Engines \u202B Ltd'],
+    ['role', 'Manager\u2067'],
+    ['message', 'A message long enough, \u202Ewith an override.'],
     ['reason', 'curiosity'],
     ['message', 'Too short.'],
     ['message', 'x'.repeat(2001)],
@@ -271,5 +283,19 @@ describe('POST /api/requests, field rules', () => {
     });
 
     expect(response.status).toBe(201);
+  });
+
+  it.each([
+    ['email', 'ada.lovelace+cv@mail.example.org'],
+    ['email', "o'brien@example.org"],
+    ['email', 'zoë@exämple.org'],
+    ['name', 'Family 👨\u200D👩\u200D👧'],
+    ['name', 'مهسا\u200Cای'],
+    ['name', 'דוד כהן'],
+    ['message', 'שלום, we are hiring and your profile fits.']
+  ])('accepts %s = %j', async (field, value) => {
+    turnstileSays(true);
+
+    expect((await post({ ...valid, [field]: value })).status).toBe(201);
   });
 });

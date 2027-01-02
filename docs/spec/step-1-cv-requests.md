@@ -52,7 +52,7 @@ Called with `fetch` from an allowed site. JSON body:
 | Field            | Required | Rule                                                            |
 | ---------------- | -------- | --------------------------------------------------------------- |
 | `name`           | yes      | 2–100 chars, trimmed                                            |
-| `email`          | yes      | ≤ 254 chars, one `@`, a dot in the domain part                  |
+| `email`          | yes      | ≤ 254 chars, one `@`, a dot in the domain part, see below       |
 | `reason`         | yes      | `open-position` \| `consulting` \| `talent-search` \| `other`   |
 | `message`        | yes      | 20–2000 chars                                                   |
 | `company`        | no       | ≤ 100 chars                                                     |
@@ -64,7 +64,12 @@ Called with `fetch` from an allowed site. JSON body:
 
 Lengths count characters as a person sees them. Text fields are trimmed;
 one-line fields hold no control characters, and `message` none but line
-breaks and tabs. An optional field that is blank is stored as empty.
+breaks and tabs. No field holds the bidirectional embedding, override or
+isolate controls (U+202A–U+202E, U+2066–U+2069), which would turn a name
+around in the notice and the admin page; joiners stay allowed. `email`
+holds no whitespace and none of `< > ( ) [ ] \ , ; : "`, so `Reply-To` is
+always one plain address. An optional field that is blank is stored as
+empty.
 
 Server-side, in this order; the first failure ends the request:
 
@@ -83,8 +88,12 @@ Server-side, in this order; the first failure ends the request:
    is logged (without personal data) and the admin list still shows it.
 7. Answer `201 {"ok": true}`.
 
-No IP address, user agent or other request metadata is stored. The client IP
-is used transiently only to call Turnstile and is not persisted.
+cv-desk stores no IP address, user agent or other request metadata: the
+client IP goes only to Turnstile. Cloudflare's Workers Logs, on by default,
+record each invocation with its request headers, the client IP included, for
+up to 7 days; the privacy note says so. An installation that turns them off
+(`observability` in `cloudflare.config.ts`) keeps a note that says more than
+happens, never less.
 
 ### `GET /privacy` and `GET /en/privacy`
 
@@ -100,7 +109,8 @@ sentence in `src/privacy.ts` and bumps the version.
 A one-line page saying what the service is, linking to the privacy note.
 
 All public pages: `X-Robots-Tag: noindex`, strict CSP, no third-party
-resources, no cookies. Their one stylesheet is served by the Worker at
+resources, no cookies. Every response built by the Worker sends
+`Strict-Transport-Security: max-age=31536000`, for its own hostname only. Their one stylesheet is served by the Worker at
 `/style.css`.
 
 ## 5. Data model (D1)
@@ -143,8 +153,8 @@ Migrations live in `migrations/` and are applied with `cf d1 migrations`.
   fixed destination (`NOTIFY_TO`, the same address), `Reply-To` set to the
   requester's address, so a plain reply in the owner's mailbox goes to them.
 - Subject: `CV request: <name> (<company or site>)`.
-- Plain-text body: every field, the site, the language, and a link to the
-  request in the admin page.
+- Plain-text body: the link to the request in the admin page first, before
+  anything the sender wrote, then every field, the site and the language.
 - Sent after the answer (`waitUntil`), so it never delays or fails the
   request; a failure is logged with the request id and the error's kind only.
 - Optional: without `notify` in `installation.json` the binding does not
@@ -217,6 +227,10 @@ cascade). The count of deleted requests is logged, nothing else.
   the events deleted by cascade.
 - If `RETENTION_MONTHS` is not a whole number of at least 1, the run fails and
   deletes nothing; the privacy pages fail with it, so the mistake shows.
+- D1 Time Travel can restore the database to any minute of the last 7 days
+  (Workers Free) or 30 days (Workers Paid), so a deleted request stays
+  recoverable that long. The privacy note says "up to 30 days", and the owner
+  restores only after a failure.
 
 ## 10. Site integration (reference: the owner's first site)
 

@@ -26,7 +26,8 @@ export async function verifyTurnstile(
   const form = new FormData();
   form.set('secret', secret);
   form.set('response', token);
-  // Used only for this call, never stored.
+  // Used only for this call: cv-desk stores it nowhere. Cloudflare's own request logs
+  // record it for up to 7 days, as the privacy note says.
   if (remoteIp !== null) form.set('remoteip', remoteIp);
 
   let outcome: unknown;
