@@ -76,6 +76,9 @@ describe('notice email', () => {
     ]) {
       expect(text).toContain(line);
     }
+    // The real link comes before anything the sender wrote.
+    expect(text.indexOf('Open it:')).toBeLessThan(text.indexOf('Name:'));
+    expect(text.split('Open it:')).toHaveLength(2);
   });
 
   it('names the site in the subject when no company is given', async () => {

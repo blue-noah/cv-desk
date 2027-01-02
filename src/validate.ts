@@ -23,6 +23,10 @@ export type Validation = { ok: true; value: CvRequest } | { ok: false; invalid: 
 // Control characters: none in a one-line field; a message may hold line breaks and tabs.
 const controlCharacters = /\p{Cc}/u;
 const controlCharactersButBreaks = /[^\P{Cc}\t\n\r]/u;
+// The embedding, override and isolate controls turn text around where it is shown: a name
+// could read differently in the notice's subject and on the admin page. The joiners that
+// emoji and some scripts need stay allowed.
+const bidiControls = /[\u202A-\u202E\u2066-\u2069]/u;
 
 const graphemes = new Intl.Segmenter();
 
@@ -35,7 +39,9 @@ function oneLine(value: unknown, min: number, max: number): string | undefined {
   if (typeof value !== 'string') return undefined;
   const trimmed = value.trim();
   const size = length(trimmed);
-  if (size < min || size > max || controlCharacters.test(trimmed)) return undefined;
+  if (size < min || size > max || controlCharacters.test(trimmed) || bidiControls.test(trimmed)) {
+    return undefined;
+  }
   return trimmed;
 }
 
@@ -46,9 +52,13 @@ function optional(value: unknown, max: number): string | null | undefined {
   return oneLine(value, 1, max);
 }
 
+// Characters that quote, group or separate addresses: a plain address needs none of them,
+// and the notice's Reply-To must hold exactly one address.
+const addressSyntax = /[\s<>()[\]\\,;:"]/u;
+
 function email(value: unknown): string | undefined {
   const address = oneLine(value, 3, 254);
-  if (address === undefined || /\s/u.test(address)) return undefined;
+  if (address === undefined || addressSyntax.test(address)) return undefined;
   const parts = address.split('@');
   if (parts.length !== 2) return undefined;
   const [local = '', domain = ''] = parts;
@@ -61,7 +71,14 @@ function message(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   const trimmed = value.trim();
   const size = length(trimmed);
-  if (size < 20 || size > 2000 || controlCharactersButBreaks.test(trimmed)) return undefined;
+  if (
+    size < 20 ||
+    size > 2000 ||
+    controlCharactersButBreaks.test(trimmed) ||
+    bidiControls.test(trimmed)
+  ) {
+    return undefined;
+  }
   return trimmed;
 }
 

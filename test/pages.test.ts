@@ -40,9 +40,22 @@ describe('privacy note', () => {
     expect(await (await get('/en/privacy')).text()).toContain('href="/privacy"');
   });
 
+  it('says what Cloudflare logs and how long logs and backups keep it', async () => {
+    const italian = await visibleText(await get('/privacy'));
+    expect(italian).toContain(
+      'il tuo indirizzo IP, il browser che usi e la tua posizione approssimativa'
+    );
+    expect(italian).toContain('I registri tecnici si cancellano da soli dopo 7 giorni.');
+    expect(italian).toContain('ancora per 30 giorni al massimo.');
+    const english = await visibleText(await get('/en/privacy'));
+    expect(english).toContain('your IP address, the browser you use and your approximate location');
+    expect(english).toContain('The technical logs delete themselves after 7 days.');
+    expect(english).toContain('keep a deleted request for up to 30 more days.');
+  });
+
   it('says which version of the note it is', async () => {
-    expect(await visibleText(await get('/privacy'))).toContain('Versione del 2026-12-29');
-    expect(await visibleText(await get('/en/privacy'))).toContain('Version of 2026-12-29');
+    expect(await visibleText(await get('/privacy'))).toContain('Versione del 2027-01-02');
+    expect(await visibleText(await get('/en/privacy'))).toContain('Version of 2027-01-02');
   });
 
   it('writes one month in the singular', async () => {
@@ -84,6 +97,7 @@ describe('pages', () => {
         "default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
       );
       expect(response.headers.get('X-Robots-Tag')).toBe('noindex');
+      expect(response.headers.get('Strict-Transport-Security')).toBe('max-age=31536000');
       expect(response.headers.get('Set-Cookie')).toBeNull();
       const page = await response.text();
       expect(page).not.toMatch(/<(script|img|iframe)\b/);
